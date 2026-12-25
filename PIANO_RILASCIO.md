@@ -30,6 +30,14 @@
 Comuni e vie in tabelle proprie, ogni via una sola volta. Passaggi e ordine di rilascio:
 `supabase/strumenti/indirizzi/README.md`. I dati esportati non vanno mai committati: il repository è pubblico.
 
+## Pausa del progetto Supabase (2026-12-25)
+Il piano Free mette in pausa il progetto dopo 7 giorni senza richieste: il 2026-12-25 l'host
+`gazljtuofxyrrljwgixw.supabase.co` non esisteva più nel DNS (portale non raggiungibile).
+- Michele: dashboard Supabase → progetto → "Restore" (possibile per circa 90 giorni dalla pausa).
+- Heartbeat: `.github/workflows/heartbeat-supabase.yml`, una chiamata al giorno a `login_accounts`.
+  Gira solo da `main` (branch predefinito), quindi il file è anche lì. Se fallisce GitHub manda una mail.
+- Dopo il ripristino: Actions → Heartbeat Supabase → Run workflow, deve dare HTTP 200.
+
 ## Note
 - `get_grest_excel` (export con password, eseguibile da anonimo) non è toccata: se serve al foglio Google resta com'è; da rivedere.
 - `genera_squadre_equilibrate` usa una tabella inesistente (`squadre`): già rotta, non usata dall'app.

@@ -1,0 +1,54 @@
+name: Heartbeat Supabase
+
+# Il progetto Supabase è sul piano Free, che lo mette in pausa dopo 7 giorni
+# senza richieste: fuori stagione nessuno usa il portale e al primo accesso il
+# server non esiste più (DNS rimosso) finché non lo si ripristina a mano.
+# Una chiamata al giorno al database lo tiene attivo.
+#
+# Gira solo dal branch predefinito (main). Se fallisce, GitHub manda una mail
+# a chi ha modificato per ultimo questo file: di solito vuol dire che il
+# progetto è già in pausa e va ripristinato dalla dashboard di Supabase.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # ogni giorno alle 06:17 UTC (minuto non tondo: meno ritardi)
+  workflow_dispatch:        # avvio a mano da Actions → Heartbeat Supabase → Run workflow
+
+permissions:
+  actions: write   # serve solo al passo che ri-abilita questo workflow
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chiamata al database
+        env:
+          SUPABASE_URL: https://gazljtuofxyrrljwgixw.supabase.co
+          # Chiave pubblica "anon", la stessa del client (SupabaseConfig.cs)
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhemxqdHVvZnh5cnJsandnaXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc5ODgwMjUsImV4cCI6MjA4MzU2NDAyNX0.qArhtiKbWFd5grJ9643ZT9InAGBiz7oLfIggSq7OZZg
+        run: |
+          # login_accounts è l'RPC della pagina di login, eseguibile da anonimo:
+          # legge dal database (conta come attività) e non modifica nulla.
+          # La risposta non si stampa: i log di un repository pubblico sono pubblici.
+          codice=$(curl -sS -o /dev/null -w '%{http_code}' -m 30 \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/login_accounts" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}') || codice=000
+          echo "Risposta: HTTP $codice"
+          if [ "$codice" != "200" ]; then
+            echo "::error::Supabase non risponde (HTTP $codice). Il progetto potrebbe essere in pausa: ripristinalo da supabase.com/dashboard."
+            exit 1
+          fi
+
+      # GitHub disattiva i workflow pianificati dei repository pubblici dopo
+      # 60 giorni senza commit: proprio i mesi in cui serve il heartbeat.
+      # Ri-abilitarlo a ogni esecuzione azzera il conteggio.
+      - name: Mantieni attivo il workflow
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/heartbeat-supabase.yml/enable"
