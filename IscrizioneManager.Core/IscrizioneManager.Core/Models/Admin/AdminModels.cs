@@ -139,6 +139,10 @@ namespace IscrizioneManager.Core.Models.Admin
     [Column("desc")]
     public string? Desc { get; set; }
 
+    /// <summary>Colonna del foglio Google: 1 = prima settimana, 2 = seconda, null = non compare (es. Pre Grest).</summary>
+    [Column("numero_settimana")]
+    public int? Numero { get; set; }
+
     public SettimanaAdmin Copia() => new()
     {
       Id = Id,
@@ -148,6 +152,7 @@ namespace IscrizioneManager.Core.Models.Admin
       CostoIntero = CostoIntero,
       CostoBase = CostoBase,
       Desc = Desc,
+      Numero = Numero,
     };
   }
 

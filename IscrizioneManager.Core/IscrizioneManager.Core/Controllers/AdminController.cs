@@ -254,6 +254,14 @@ namespace IscrizioniManager.Controllers
         throw new ArgumentException("La data di fine deve essere uguale o successiva a quella di inizio.");
       if (settimana.CostoIntero < 0 || settimana.CostoBase < 0)
         throw new ArgumentException("I costi non possono essere negativi.");
+      if (settimana.Numero is int numero)
+      {
+        if (numero is < 1 or > 2)
+          throw new ArgumentException("Il foglio Google gestisce solo la prima e la seconda settimana.");
+        // Due settimane con lo stesso numero farebbero comparire due volte lo stesso iscritto
+        if ((await _repo.GetSettimaneAsync(settimana.EventId)).Any(s => s.Id != settimana.Id && s.Numero == numero))
+          throw new ArgumentException($"C'è già un'altra settimana indicata come {(numero == 1 ? "prima" : "seconda")} nel foglio Google.");
+      }
       settimana.Desc = string.IsNullOrWhiteSpace(settimana.Desc) ? null : settimana.Desc.Trim();
       await _repo.SalvaSettimanaAsync(settimana);
     }

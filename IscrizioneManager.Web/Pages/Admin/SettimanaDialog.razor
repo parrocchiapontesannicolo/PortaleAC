@@ -23,6 +23,13 @@
                                      Disabled="_inCorso" HideSpinButtons="true" Style="min-width:140px" Class="flex-1" />
                 </MudStack>
 
+                <MudSelect T="int?" @bind-Value="_numero" Label="Colonna nel foglio Google" Variant="Variant.Outlined" Disabled="_inCorso"
+                           ToStringFunc="NomeColonna" HelperText="Scegli &quot;Nessuna&quot; per i periodi extra gratuiti, come il Pre Grest: non contano per lo sconto fratelli.">
+                    <MudSelectItem T="int?" Value="null">@NomeColonna(null)</MudSelectItem>
+                    <MudSelectItem T="int?" Value="1">@NomeColonna(1)</MudSelectItem>
+                    <MudSelectItem T="int?" Value="2">@NomeColonna(2)</MudSelectItem>
+                </MudSelect>
+
                 @if (!string.IsNullOrEmpty(_errore))
                 {
                     <MudAlert Severity="Severity.Error" Dense="true">@_errore</MudAlert>
@@ -58,7 +65,17 @@
     private DateTime? _fine;
     private decimal? _costoIntero;
     private decimal? _costoBase;
+    private int? _numero;
     private bool _inCorso;
+
+    public static string NomeColonna(int? numero) => numero switch
+    {
+        null => "Nessuna",
+        1 => "Prima settimana",
+        2 => "Seconda settimana",
+        _ => $"Settimana {numero}",
+    };
+
     private string? _errore;
 
     protected override void OnInitialized()
@@ -70,6 +87,7 @@
         _fine = Originale.DataFine;
         _costoIntero = Originale.CostoIntero;
         _costoBase = Originale.CostoBase;
+        _numero = Originale.Numero;
     }
 
     private async Task Salva()
@@ -83,6 +101,7 @@
         settimana.DataFine = _fine.Value.Date;
         settimana.CostoIntero = _costoIntero;
         settimana.CostoBase = _costoBase;
+        settimana.Numero = _numero;
 
         _inCorso = true;
         _errore = null;

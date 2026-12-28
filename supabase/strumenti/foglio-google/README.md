@@ -13,17 +13,9 @@ chiama la funzione del database `get_grest_excel(p_event_id, p_password)` e rige
 
 1. **Portale**: creare l'evento (se si parte da uno esistente si copiano modulo, taglie, consensi e
    sconto fratelli), poi inserire le settimane e controllare lo sconto nella scheda *Settimane*.
-2. **Numero delle settimane**: il portale non lo gestisce, va messo nel *SQL Editor* di Supabase.
-   Senza, il foglio mostra "NO" per tutti. Le settimane gratuite (Pre Grest) restano senza numero.
-   ```sql
-   -- trovare gli id
-   select id_settimana, numero_settimana, data_inizio, "desc" from settimana
-    where event_id = <EVENTO> order by data_inizio;
-
-   update settimana set numero_settimana = 1 where id_settimana = <PRIMA>   and event_id = <EVENTO>;
-   update settimana set numero_settimana = 2 where id_settimana = <SECONDA> and event_id = <EVENTO>;
-   ```
-   Una settimana eliminata e ricreata perde il numero: meglio modificarla.
+2. **Colonna delle settimane**: nella scheda *Settimane*, indicare per ognuna la *Colonna nel foglio
+   Google* (prima o seconda settimana). Senza, il foglio mostra "NO" per tutti. I periodi gratuiti
+   (Pre Grest) restano su *Nessuna*.
 3. **Foglio**: aprire quello dell'anno prima, *File → Crea una copia*. La scheda dei dati deve
    chiamarsi `Iscritti`.
 4. **Script** (nella copia, *Estensioni → Apps Script*): cambiare `EVENTO_ID`. Se si parte da un

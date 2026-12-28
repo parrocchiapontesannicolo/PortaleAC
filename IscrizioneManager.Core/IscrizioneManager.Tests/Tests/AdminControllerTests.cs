@@ -379,6 +379,44 @@ public sealed class AdminControllerTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>();
     }
 
+    private static SettimanaAdmin SettimanaNumerata(int id, int? numero) => new()
+    {
+        Id = id, EventId = 2, Numero = numero, DataInizio = new DateTime(2027, 6, 14), DataFine = new DateTime(2027, 6, 18),
+    };
+
+    [Fact]
+    public async Task SalvaSettimana_NumeroGiaUsato_Errore()
+    {
+        _repo.Setup(r => r.GetSettimaneAsync(2)).ReturnsAsync(new List<SettimanaAdmin> { SettimanaNumerata(5, 1) });
+        var act = () => AdminController.SalvaSettimanaAsync(SettimanaNumerata(6, 1));
+        await act.Should().ThrowAsync<ArgumentException>().WithMessage("*prima*");
+        _repo.Verify(r => r.SalvaSettimanaAsync(It.IsAny<SettimanaAdmin>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task SalvaSettimana_StessaSettimanaMantieneIlNumero()
+    {
+        _repo.Setup(r => r.GetSettimaneAsync(2)).ReturnsAsync(new List<SettimanaAdmin> { SettimanaNumerata(5, 1) });
+        await AdminController.SalvaSettimanaAsync(SettimanaNumerata(5, 1).Copia());
+        _repo.Verify(r => r.SalvaSettimanaAsync(It.Is<SettimanaAdmin>(s => s.Id == 5 && s.Numero == 1)), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public async Task SalvaSettimana_NumeroNonGestito_Errore(int numero)
+    {
+        var act = () => AdminController.SalvaSettimanaAsync(SettimanaNumerata(5, numero));
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task SalvaSettimana_SenzaNumero_Salva()
+    {
+        await AdminController.SalvaSettimanaAsync(SettimanaNumerata(7, null));
+        _repo.Verify(r => r.SalvaSettimanaAsync(It.Is<SettimanaAdmin>(s => s.Numero == null)), Times.Once);
+    }
+
     [Fact]
     public async Task SalvaTaglia_CodiceVuoto_Errore()
     {
