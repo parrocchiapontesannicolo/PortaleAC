@@ -186,6 +186,19 @@
                         }
                     </MudList>
                 }
+
+                <MudDivider Class="my-4" />
+                <MudText Typo="Typo.subtitle1">Sconto fratelli</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">
+                    Euro tolti dalla quota di ogni iscritto con "Sconto fratelli", per ogni settimana scelta. Usato nel foglio Google.
+                </MudText>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+                    <MudNumericField T="decimal?" @bind-Value="_sconto" Label="Sconto a settimana" Variant="Variant.Outlined"
+                                     Min="0" Step="1" Culture="_it" Immediate="true" HideSpinButtons="true" Disabled="_inCorso"
+                                     Adornment="Adornment.End" AdornmentText="€" Style="max-width: 200px" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save"
+                               OnClick="SalvaSconto" Disabled="@(_inCorso || (_sconto == _scontoSalvato && _scontoSalvato != null))">Salva sconto</MudButton>
+                </MudStack>
             </MudTabPanel>
 
             @* ---------------------------------------------------------- Taglie *@
@@ -306,6 +319,8 @@
     private List<Ruolo> _ruoli = new();
     private List<AccountEvento> _accessi = new();
 
+    private decimal? _sconto;
+    private decimal? _scontoSalvato;
     private string? _urlFoglio;
     private string? _urlDrive;
 
@@ -340,12 +355,13 @@
             var anni = AdminController.GetAnniScolasticiAsync();
             var link = AdminController.GetLinkAsync(EventId);
             var settimane = AdminController.GetSettimaneAsync(EventId);
+            var sconto = AdminController.GetScontoFratelliAsync(EventId);
             var taglie = AdminController.GetTaglieAsync(EventId);
             var consensi = AdminController.GetTipiConsensoAsync(EventId);
             var accounts = AdminController.GetAccountsAsync();
             var ruoli = AdminController.GetRuoliAsync();
             var accessi = AdminController.GetAccessiAsync();
-            await Task.WhenAll(eventi, metadata, anni, link, settimane, taglie, consensi, accounts, ruoli, accessi);
+            await Task.WhenAll(eventi, metadata, anni, link, settimane, sconto, taglie, consensi, accounts, ruoli, accessi);
 
             _eventi = eventi.Result;
             _evento = _eventi.FirstOrDefault(e => e.Id == EventId);
@@ -358,6 +374,7 @@
             _urlFoglio = _link.FirstOrDefault(l => l.UrlType == (int)UrlTypes.GoogleSheet)?.Url;
             _urlDrive = _link.FirstOrDefault(l => l.UrlType == (int)UrlTypes.GoogleDrive)?.Url;
             _settimane = settimane.Result;
+            _sconto = _scontoSalvato = sconto.Result;
             _taglie = taglie.Result;
             _consensi = consensi.Result;
             _accounts = accounts.Result;
@@ -545,6 +562,10 @@
             return;
         await Esegui(() => AdminController.EliminaSettimanaAsync(settimana.Id), "Settimana eliminata", RicaricaSettimane);
     }
+
+    private Task SalvaSconto() => Esegui(
+        async () => _sconto = _scontoSalvato = await AdminController.SalvaScontoFratelliAsync(EventId, _sconto),
+        "Sconto fratelli salvato");
 
     private async Task RicaricaSettimane() => _settimane = await AdminController.GetSettimaneAsync(EventId);
 

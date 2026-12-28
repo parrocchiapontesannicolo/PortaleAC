@@ -83,6 +83,38 @@ namespace IscrizioneManager.Core.Models.Admin
     public int UrlType { get; set; }
   }
 
+  /// <summary>
+  /// Sconto fratelli dell'evento, in euro per bambino a settimana. Lo usa l'export del
+  /// foglio Google (get_grest_excel). Modello separato: Evento resta con i soli dati di base.
+  /// </summary>
+  [Table("evento")]
+  public class ScontoFratelliAdmin : BaseModel
+  {
+    [PrimaryKey("id_evento")]
+    public int EventId { get; set; }
+
+    [Column("sconto_fratelli_value")]
+    [JsonConverter(typeof(DecimaleCompattoConverter))]
+    public decimal? Valore { get; set; }
+  }
+
+  /// <summary>Scrive 10 invece di 10.0: accettato sia da colonne numeric sia da colonne integer.</summary>
+  public class DecimaleCompattoConverter : JsonConverter<decimal?>
+  {
+    public override bool CanRead => false;
+
+    public override decimal? ReadJson(JsonReader reader, Type objectType, decimal? existingValue, bool hasExistingValue, JsonSerializer serializer) =>
+      throw new NotSupportedException();
+
+    public override void WriteJson(JsonWriter writer, decimal? value, JsonSerializer serializer)
+    {
+      if (value is decimal d && d == decimal.Truncate(d))
+        writer.WriteValue((long)d);
+      else
+        writer.WriteValue(value);
+    }
+  }
+
   [Table("settimana")]
   public class SettimanaAdmin : BaseModel
   {

@@ -218,6 +218,52 @@ public sealed class AdminControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task CreaEvento_ConModello_CopiaScontoFratelli()
+    {
+        _repo.Setup(r => r.CreaEventoAsync("Campo")).ReturnsAsync(new Evento { Id = 10, Nome = "Campo", IsActive = 1 });
+        _repo.Setup(r => r.GetMetadataAsync(3)).ReturnsAsync(new EventoMetadata { Id = 30, event_id = 3, GradiScuolaAllowed = "[1]" });
+        _repo.Setup(r => r.GetTaglieAsync(3)).ReturnsAsync(new List<TagliaAdmin>());
+        _repo.Setup(r => r.GetTipiConsensoAsync(3)).ReturnsAsync(new List<TipoConsensoAdmin>());
+        _repo.Setup(r => r.GetScontoFratelliAsync(3)).ReturnsAsync(10m);
+
+        var res = await AdminController.CreaEventoAsync("Campo", 3, new List<Evento>());
+
+        res.Avviso.Should().BeNull();
+        _repo.Verify(r => r.SalvaScontoFratelliAsync(10, 10m), Times.Once);
+    }
+
+    [Fact]
+    public async Task SalvaScontoFratelli_Vuoto_SalvaZero()
+    {
+        (await AdminController.SalvaScontoFratelliAsync(2, null)).Should().Be(0);
+        _repo.Verify(r => r.SalvaScontoFratelliAsync(2, 0m), Times.Once);
+    }
+
+    [Fact]
+    public async Task SalvaScontoFratelli_Negativo_Errore()
+    {
+        var act = () => AdminController.SalvaScontoFratelliAsync(2, -1);
+        await act.Should().ThrowAsync<ArgumentException>();
+        _repo.Verify(r => r.SalvaScontoFratelliAsync(It.IsAny<int>(), It.IsAny<decimal>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("10.0", "10")]
+    [InlineData("7.50", "7.5")]
+    public void ScontoFratelli_JsonPostgrest_InviaSoloLoSconto(string valore, string atteso)
+    {
+        var modello = new ScontoFratelliAdmin { EventId = 2, Valore = decimal.Parse(valore, System.Globalization.CultureInfo.InvariantCulture) };
+        var json = Newtonsoft.Json.JsonConvert.SerializeObject(modello, Supabase.Postgrest.Client.SerializerSettings());
+        var campi = Newtonsoft.Json.Linq.JObject.Parse(json);
+        campi["sconto_fratelli_value"]!.ToString(Newtonsoft.Json.Formatting.None).TrimEnd('0').Should().Be(atteso.TrimEnd('0'));
+        json.Should().NotContain("10.0").And.NotContain("isactive");
+
+        var letto = Newtonsoft.Json.JsonConvert.DeserializeObject<ScontoFratelliAdmin>(
+            "{\"id_evento\":2,\"sconto_fratelli_value\":10.00}", Supabase.Postgrest.Client.SerializerSettings());
+        letto!.Valore.Should().Be(10m);
+    }
+
+    [Fact]
     public async Task CreaEvento_ConCopiaAccessi_CopiaSoloQuelliDellEventoModello()
     {
         var acc = Guid.NewGuid();

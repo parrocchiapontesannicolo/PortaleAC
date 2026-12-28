@@ -134,6 +134,13 @@ public class SupabaseAdminRepository : IAdminRepository
   public async Task ImpostaEventoAttivoAsync(int eventId, bool attivo) =>
     await Tabella<Evento>().Filter("id_evento", Operator.Equals, eventId.ToString()).Set(e => e.IsActive, attivo ? 1 : 0).Update();
 
+  public async Task<decimal?> GetScontoFratelliAsync(int eventId) =>
+    (await Tabella<ScontoFratelliAdmin>().Select("id_evento,sconto_fratelli_value")
+      .Filter("id_evento", Operator.Equals, eventId.ToString()).Get()).Models.FirstOrDefault()?.Valore;
+
+  public async Task SalvaScontoFratelliAsync(int eventId, decimal valore) =>
+    await Tabella<ScontoFratelliAdmin>().Update(new ScontoFratelliAdmin { EventId = eventId, Valore = valore });
+
   // ---------------------------------------------------------------- configurazione evento
 
   public async Task<EventoMetadata?> GetMetadataAsync(int eventId) =>

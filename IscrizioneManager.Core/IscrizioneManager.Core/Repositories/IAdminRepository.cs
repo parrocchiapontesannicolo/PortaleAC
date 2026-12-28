@@ -36,6 +36,8 @@ public interface IAdminRepository
   Task<Evento> CreaEventoAsync(string nome);
   Task RinominaEventoAsync(int eventId, string nome);
   Task ImpostaEventoAttivoAsync(int eventId, bool attivo);
+  Task<decimal?> GetScontoFratelliAsync(int eventId);
+  Task SalvaScontoFratelliAsync(int eventId, decimal valore);
 
   // Configurazione evento
   Task<EventoMetadata?> GetMetadataAsync(int eventId);

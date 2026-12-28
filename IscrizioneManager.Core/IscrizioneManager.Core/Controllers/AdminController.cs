@@ -148,6 +148,8 @@ namespace IscrizioniManager.Controllers
 
         if (copiaDaEventId is int sorgente)
         {
+          if (await _repo.GetScontoFratelliAsync(sorgente) is decimal sconto)
+            await _repo.SalvaScontoFratelliAsync(evento.Id, sconto);
           foreach (var t in await _repo.GetTaglieAsync(sorgente))
             await _repo.SalvaTagliaAsync(new TagliaAdmin { EventId = evento.Id, Codice = t.Codice, Descrizione = t.Descrizione });
           foreach (var c in await _repo.GetTipiConsensoAsync(sorgente))
@@ -180,6 +182,18 @@ namespace IscrizioniManager.Controllers
     {
       await _repo.ImpostaEventoAttivoAsync(evento.Id, attivo);
       evento.IsActive = attivo ? 1 : 0;
+    }
+
+    public static Task<decimal?> GetScontoFratelliAsync(int eventId) => _repo.GetScontoFratelliAsync(eventId);
+
+    /// <summary>Sconto in euro per bambino a settimana. Vuoto = 0: con null l'export lascerebbe vuota la quota.</summary>
+    public static async Task<decimal> SalvaScontoFratelliAsync(int eventId, decimal? valore)
+    {
+      var sconto = valore ?? 0;
+      if (sconto < 0)
+        throw new ArgumentException("Lo sconto non può essere negativo.");
+      await _repo.SalvaScontoFratelliAsync(eventId, sconto);
+      return sconto;
     }
 
     // ---------------------------------------------------------------- configurazione evento
