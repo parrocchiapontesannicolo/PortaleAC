@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "IscrizioneManager.Web",
   "resources": {
-    "hash": "sha256-NfDgbWrkAsQiwu2DOn5Tnphg1xbORhanUd09j7mXsKE=",
+    "hash": "sha256-E1vGXkoI0UNLucmZX546gU+p0SB87N3J0dEkYSbnMrc=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.l29ohc9tcd.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -17,8 +17,8 @@
       "icudt_no_CJK.dat": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs="
     },
     "assembly": {
-      "IscrizioneManager.Core.wasm": "sha256-FzvcUM/9OFl8q4akX2tLAWsUnUJrGZRWUKunOGQn3kY=",
-      "IscrizioneManager.Web.wasm": "sha256-PanRG+BIoZc/5ytL4nzKSH8AcGExtUyfWoZn+ID5u+M=",
+      "IscrizioneManager.Core.wasm": "sha256-8McAU6W9Nyi4IE2m7Y6Sc/TEvUPfsGv8lGpJrIRap+Q=",
+      "IscrizioneManager.Web.wasm": "sha256-0UnrUVo1NY0EbCQgaxyZK1zWvVv7jxtzP2PoqIUN+C8=",
       "Microsoft.AspNetCore.Components.Forms.wasm": "sha256-sbLcmkMwHVCU3p8K80Q13n7Q5OZKC0/Zdw7pU9jwb2Q=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-RjMsXId9GCjxh1jOzwbywnFLgqaSfT8X94jh2qVV/yo=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-h37l+8s/8pRXaov6sL0b6fkQb433HbKDOI49S+zLZQI=",
