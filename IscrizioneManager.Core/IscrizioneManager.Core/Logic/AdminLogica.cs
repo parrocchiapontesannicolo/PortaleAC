@@ -276,6 +276,9 @@ public static class AdminLogica
     var messaggio = (string?)obj["message"] ?? (string?)obj["msg"];
     return codice switch
     {
+      // Chiave primaria: id già usato (contatore indietro), il nome non c'entra
+      "23505" when messaggio?.Contains("_pkey\"") == true =>
+        "Salvataggio rifiutato dal database: identificativo già in uso. Riprova; se succede ancora, va riallineato il contatore degli id della tabella.",
       "23505" => "Esiste già un elemento con lo stesso nome.",
       "23503" => "Operazione non possibile: l'elemento è collegato ad altri dati (ad esempio iscrizioni o accessi).",
       "42501" => "Permesso negato.",

@@ -252,6 +252,11 @@ public class AdminLogicaTests
             .Should().Be("Deve rimanere almeno un super amministratore attivo");
 
     [Fact]
+    public void MessaggioDaJson_ChiavePrimariaDuplicata_NonParlaDelNome()
+        => AdminLogica.MessaggioDaJson("{\"code\":\"23505\",\"message\":\"duplicate key value violates unique constraint \\\"google_sheet_pkey\\\"\"}")
+            .Should().Contain("identificativo").And.NotContain("nome");
+
+    [Fact]
     public void MessaggioDaJson_Duplicato_MessaggioItaliano()
         => AdminLogica.MessaggioDaJson("{\"code\":\"23505\",\"message\":\"duplicate key value violates unique constraint\"}")
             .Should().Contain("Esiste già");
