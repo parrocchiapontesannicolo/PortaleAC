@@ -15,7 +15,7 @@ chiama la funzione del database `get_grest_excel(p_event_id, p_password)` e rige
    sconto fratelli), poi inserire le settimane e controllare lo sconto nella scheda *Settimane*.
 2. **Colonna delle settimane**: nella scheda *Settimane*, indicare per ognuna la *Colonna nel foglio
    Google* (prima o seconda settimana). Senza, il foglio mostra "NO" per tutti. I periodi gratuiti
-   (Pre Grest) restano su *Nessuna*.
+   (Pre Grest) restano su *Nessuna*: chi li ha scelti ha "SI" nella colonna *Pre Grest*.
 3. **Foglio**: aprire quello dell'anno prima, *File → Crea una copia*. La scheda dei dati deve
    chiamarsi `Iscritti`.
 4. **Script** (nella copia, *Estensioni → Apps Script*): cambiare `EVENTO_ID`. Se si parte da un
@@ -60,5 +60,37 @@ declare
 begin
   if dopo = prima then raise exception 'Testo non trovato: funzione non modificata'; end if;
   execute dopo;
+end $do$;
+```
+
+Modifica del 2026-12-28 (colonna Pre Grest), dopo la precedente:
+
+```sql
+do $do$
+declare
+  f constant regprocedure := 'public.get_grest_excel(integer,text)'::regprocedure;
+  prima text := pg_get_functiondef(f);
+  dopo  text;
+begin
+  if position('pre_grest' in prima) > 0 then
+    raise exception 'Colonna pre_grest già presente: niente da fare';
+  end if;
+
+  dopo := replace(prima, 'intestatario text, prima_settimana text',
+                         'intestatario text, pre_grest text, prima_settimana text');
+  if dopo = prima then raise exception 'Intestazione non trovata: funzione non modificata'; end if;
+  prima := dopo;
+
+  -- Pre Grest = settimana scelta senza numero (Colonna nel foglio Google: Nessuna)
+  dopo := replace(prima, ', CASE WHEN iss1.id_iscrizione IS NOT NULL THEN',
+    ', CASE WHEN EXISTS (SELECT 1 FROM iscrizione_settimana isp JOIN settimana sp ON sp.id_settimana = isp.id_settimana'
+    || ' WHERE isp.id_iscrizione = i.id_iscrizione AND sp.numero_settimana IS NULL) THEN ''SI'' ELSE ''NO'' END AS pre_grest'
+    || chr(10) || ', CASE WHEN iss1.id_iscrizione IS NOT NULL THEN');
+  if dopo = prima then raise exception 'Colonna prima_settimana non trovata: funzione non modificata'; end if;
+
+  -- Cambiano le colonne restituite: va eliminata e ricreata (tutto o niente)
+  drop function public.get_grest_excel(integer, text);
+  execute dopo;
+  grant execute on function public.get_grest_excel(integer, text) to anon, authenticated;
 end $do$;
 ```

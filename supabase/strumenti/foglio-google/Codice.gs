@@ -12,6 +12,7 @@ const COLONNE = [
   ["Indirizzo", "indirizzo_residenza"], ["Quota", "quota"], ["Sconto fratelli", "sconto_fratelli"],
   ["Da iscrivere al NOI", "da_iscrivere_al_noi"], ["Modalità pagamento", "modalita_pagamento"],
   ["Richiede ricevuta", "richiede_ricevuta"], ["Intestatario ricevuta", "intestatario"],
+  ["Pre Grest", "pre_grest"],
   ["Prima settimana", "prima_settimana"], ["Seconda settimana", "seconda_settimana"],
   ["Pranzo prima settimana", "prima_settimana_pranzo"], ["Pranzo seconda settimana", "seconda_settimana_pranzo"],
   ["Uscita autonoma", "esce_solo"], ["Taglia maglietta", "descrizione"],
@@ -113,7 +114,7 @@ function scriviAvviso(sheet, n) {
 
 function creaMenuATendina(ss, sheet, rows) {
   const dict = getDictionarySheet(ss);
-  [4, 6, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21].forEach((col, i) => {
+  [4, 6, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22].forEach((col, i) => {
     const values = distinct(rows.map(r => r[col - 1]));
     if (values.length === 0) return;
     dict.getRange(1, i + 1).setValue(COLONNE[col - 1][0]);
@@ -131,7 +132,7 @@ function coloraCelle(sheet, rows) {
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(testo).setBackground(colore)
       .setRanges([sheet.getRange(PRIMA_RIGA, col, rows.length, 1)]).build());
 
-  [10, 11, 13, 15, 16, 17, 18, 19].forEach(col => {
+  [10, 11, 13, 15, 16, 17, 18, 19, 20].forEach(col => {
     regola(col, "SI", "#b6d7a8");
     regola(col, "NO", "#f4cccc");
   });
@@ -141,7 +142,7 @@ function coloraCelle(sheet, rows) {
   regola(4, "Femmina", "#ffcfc9");
 
   const arcobaleno = ["#FFB3B3", "#FFCC99", "#FFFFB3", "#B3FFB3", "#B3FFFF", "#D1B3FF", "#FFB3FF"];
-  [6, 12, 20, 21].forEach(col =>
+  [6, 12, 21, 22].forEach(col =>
     distinct(rows.map(r => r[col - 1])).forEach((v, i) => regola(col, v, arcobaleno[i % arcobaleno.length])));
 
   sheet.setConditionalFormatRules(rules);
