@@ -12,7 +12,7 @@ public class Iscrizione : EventModel
   public int IdBambino { get; set; }
 
   [Column("anno")]
-  public AnnoScolastico? Anno { get; set; }
+  public int? Anno { get; set; }
 
   [Column("note")]
   public string? Note { get; set; }
@@ -22,6 +22,9 @@ public class Iscrizione : EventModel
 
   [Column("inclusa_iscrizione_noi")]
   public bool DaIscrivereAlNoi { get; set; }
+
+  [Column("altra_parrocchia")]
+  public bool AltraParrocchia { get; set; }
 
   [Column("modalita_pagamento")]
   public int? ModalitaPagamento { get; set; }
@@ -33,7 +36,13 @@ public class Iscrizione : EventModel
   [Column("ricevuta")]
   public bool Ricevuta { get; set; }
     [Column("desc_ricevuta")]
-    public string DescRicevuta { get; set; }
+    public string? DescRicevuta { get; set; }
     [Column("esce_solo")]
     public bool EsceSolo { get; set; }
+  [Column("email_genitore")]
+    public string? EmailGenitore { get; set; }
+  [Column("caparra_pagata")]
+  public bool CaparraPagata { get; set; }
+  [Column("priority")]
+  public bool? Priority { get; set; }
 }

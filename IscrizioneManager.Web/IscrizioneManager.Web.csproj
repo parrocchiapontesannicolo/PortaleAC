@@ -7,25 +7,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Remove="wwwroot\favicon.ico" />
-    <Content Remove="wwwroot\images\icona_cerca.svg" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="wwwroot\images\icona_cerca.svg" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="wwwroot\favicon.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.11" PrivateAssets="all" />
+    <PackageReference Include="MudBlazor" Version="9.11.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\IscrizioneManager.Core\IscrizioneManager.Core\IscrizioneManager.Core.csproj" />
   </ItemGroup>
+
+  <!-- GitHub Pages serve 404.html per i link diretti e i refresh (es. /PortaleAC/iscritti):
+       lo generiamo da index.html a ogni publish, così i due file non possono divergere.
+       Nel deploy la riscrittura di <base href> va fatta su entrambi i file. -->
+  <Target Name="Genera404DaIndex" AfterTargets="Publish">
+    <Copy SourceFiles="$(PublishDir)wwwroot/index.html" DestinationFiles="$(PublishDir)wwwroot/404.html" />
+  </Target>
 
 </Project>
