@@ -12,36 +12,7 @@ html[data-tema="scuro"] body {
     background: #121212;
 }
 
-/* Schermata di avvio prima che Blazor sia pronto */
-.boot-screen {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    font-family: Lato, "Helvetica Neue", Arial, sans-serif;
-    color: #117A65;
-    background: #F4F4F2;
-}
-
-html[data-tema="scuro"] .boot-screen {
-    color: #1ABC9C;
-    background: #121212;
-}
-
-.boot-spinner {
-    width: 44px;
-    height: 44px;
-    border: 4px solid rgba(26, 188, 156, 0.25);
-    border-top-color: currentColor;
-    border-radius: 50%;
-    animation: boot-spin 0.9s linear infinite;
-}
-
-@keyframes boot-spin {
-    to { transform: rotate(360deg); }
-}
+/* Schermata di avvio: gli stili sono in index.html, così compare prima di questo file */
 
 #blazor-error-ui {
     display: none;
